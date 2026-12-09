@@ -53,6 +53,10 @@ def test_valid_files_show_expected_results(monkeypatch):
     assert monthly["売上金額"].tolist() == [9000, 6500]
     assert len(at.dataframe[1].value) == 5  # 明細一覧
     assert len(at.error) == 0
+    # 月別売上は棒グラフ（標準表示）と円グラフの2タブ
+    assert [t.label for t in at.tabs] == ["棒グラフ（月ごとの比較）", "円グラフ（構成比）"]
+    assert len(at.get("vega_lite_chart")) == 2
+    assert len(at.get("download_button")) == 1
 
 
 @pytest.mark.parametrize(
@@ -70,7 +74,7 @@ def test_errors_hide_all_results(monkeypatch, files):
     at = run_app(monkeypatch, files)
     assert "集計を中止しました" in at.error[0].value
     assert len(at.metric) == 0
-    assert len(at.get("arrow_vega_lite_chart")) == 0
+    assert len(at.get("vega_lite_chart")) == 0
     assert len(at.get("download_button")) == 0
     # 表示されている表はエラー一覧だけ
     assert len(at.dataframe) == 1

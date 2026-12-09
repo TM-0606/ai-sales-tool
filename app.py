@@ -49,12 +49,21 @@ col1.metric("売上合計", f"{summary.total_sales:,} 円")
 col2.metric("販売数量", f"{summary.total_quantity:,}")
 col3.metric("明細件数", f"{summary.row_count:,}")
 
-st.subheader("月別売上")
-table_col, chart_col = st.columns([1, 2])
-with table_col:
-    st.dataframe(monthly, hide_index=True, width="stretch")
-with chart_col:
-    # 円グラフ：月ごとの売上金額の構成比。年月は文字として扱い「2026-11」の形のまま表示する
+def monthly_bar_chart(monthly: pd.DataFrame) -> alt.LayerChart:
+    """棒グラフ：月ごとの売上金額を並べて比較する。年月は文字として扱い「2026-11」の形のまま表示する。"""
+    base = alt.Chart(monthly).encode(
+        x=alt.X("年月:N", sort=None, title="年月", axis=alt.Axis(labelAngle=0)),
+        y=alt.Y("売上金額:Q", title="売上金額（円）", axis=alt.Axis(format=",d")),
+        tooltip=["年月", alt.Tooltip("売上金額:Q", format=",d", title="売上金額（円）")],
+    )
+    bars = base.mark_bar()
+    # 棒の上に金額を表示し、グラフを見るだけで値が分かるようにする
+    labels = base.mark_text(dy=-8, size=13).encode(text=alt.Text("売上金額:Q", format=",d"))
+    return bars + labels
+
+
+def monthly_pie_chart(monthly: pd.DataFrame) -> alt.LayerChart:
+    """円グラフ：月ごとの売上金額の構成比。"""
     total = monthly["売上金額"].sum()
     pie_data = monthly.assign(
         構成比=monthly["売上金額"] / total if total else 0.0,
@@ -72,10 +81,21 @@ with chart_col:
             alt.Tooltip("構成比:Q", format=".1%"),
         ],
     )
-    labels = base.mark_text(radius=150, size=13).encode(
-        text=alt.Text("構成比:Q", format=".1%"),
-    )
-    st.altair_chart(pie + labels, width="stretch")
+    labels = base.mark_text(radius=150, size=13).encode(text=alt.Text("構成比:Q", format=".1%"))
+    return pie + labels
+
+
+st.subheader("月別売上")
+table_col, chart_col = st.columns([1, 2])
+with table_col:
+    st.dataframe(monthly, hide_index=True, width="stretch")
+with chart_col:
+    # 月ごとの比較は棒グラフを標準表示にし、構成比を見たいときだけ円グラフに切り替える
+    bar_tab, pie_tab = st.tabs(["棒グラフ（月ごとの比較）", "円グラフ（構成比）"])
+    with bar_tab:
+        st.altair_chart(monthly_bar_chart(monthly), width="stretch")
+    with pie_tab:
+        st.altair_chart(monthly_pie_chart(monthly), width="stretch")
 
 st.subheader("明細一覧")
 st.dataframe(details, hide_index=True, width="stretch")

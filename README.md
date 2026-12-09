@@ -2,6 +2,12 @@
 
 [![tests](https://github.com/TM-0606/ai-sales-tool/actions/workflows/test.yml/badge.svg)](https://github.com/TM-0606/ai-sales-tool/actions/workflows/test.yml)
 
+
+
+https://github.com/user-attachments/assets/846a5a43-effa-411d-a14f-b06e4d970046
+
+
+
 複数の売上CSVを読み込み、売上合計・販売数量・明細件数と月別売上を表示して、Excelで出力するローカルWebアプリです。
 
 ![アプリ画面：架空のサンプルデータ2ファイルを読み込み、売上合計15,500円・販売数量13・明細件数5と、月別売上の表と棒グラフを表示している](docs/images/app-screenshot.jpg)
